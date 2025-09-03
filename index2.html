@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hackathon Registration</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fa;
+      text-align: center;
+      padding: 20px;
+    }
+    h2 {
+      font-size: 32px;
+      color: #007BFF;
+    }
+    form {
+      background: white;
+      padding: 25px;
+      max-width: 800px;
+      margin: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+    fieldset {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      padding: 15px;
+    }
+    legend {
+      font-weight: bold;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #007BFF;
+      color: white;
+      border: none;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #msg {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .checkbox-label input {
+      width: auto;
+      margin-right: 10px;
+    }
+    .checkbox-label a {
+      margin-left: 5px;
+      color: #007BFF;
+      text-decoration: none;
+    }
+    .checkbox-label a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h2>Hackathon 2025 Registration</h2>
+
+  <form id="regForm">
+    <!-- Team Info -->
+    <fieldset>
+      <legend>Team Information</legend>
+      <label>Team Name:</label>
+      <input type="text" name="team" required>
+
+      <label>Problem Statement No:</label>
+      <input type="text" name="problem_no" required>
+
+      <label>Category:</label>
+      <select name="category" required>
+        <option value="">Select</option>
+        <option>Software</option>
+        <option>Hardware</option>
+      </select>
+    </fieldset>
+
+    <!-- Members Container -->
+    <div id="members"></div>
+
+    <button type="button" id="addMemberBtn">+ Add Another Member</button>
+
+    <!-- Terms & Conditions -->
+    <div class="checkbox-label">
+      <input type="checkbox" id="agree" required>
+      <label for="agree">
+        I Agree to the 
+        <a href="https://docs.google.com/document/d/1k3VC38cFDSK9w30Ox6bgt1PF6_R-XuWz55wI7k91DdE/edit?usp=sharing" target="_blank">
+          Terms and Conditions
+        </a>
+      </label>
+    </div>
+
+    <br>
+    <button type="submit">Register</button>
+  </form>
+
+  <p id="msg"></p>
+
+  <script>
+    let memberCount = 0;
+    const maxMembers = 6;
+    const membersDiv = document.getElementById("members");
+    const addBtn = document.getElementById("addMemberBtn");
+
+    function addMember(required = false) {
+      if (memberCount >= maxMembers) {
+        alert("Maximum 6 members allowed.");
+        return;
+      }
+      memberCount++;
+      const fs = document.createElement("fieldset");
+      fs.innerHTML = `
+        <legend>Member ${memberCount} ${memberCount === 1 ? "(Leader)" : ""}</legend>
+        <label>Name:</label><input type="text" name="member${memberCount}_name" ${required ? "required" : ""}>
+        <label>Register No:</label><input type="text" name="member${memberCount}_reg" ${required ? "required" : ""}>
+        <label>Year:</label>
+        <select name="member${memberCount}_year" ${required ? "required" : ""}>
+          <option value="">Select</option>
+          <option>1st</option><option>2nd</option><option>3rd</option><option>4th</option>
+        </select>
+        <label>Department:</label><input type="text" name="member${memberCount}_dept" ${required ? "required" : ""}>
+        <label>School:</label>
+        <select name="member${memberCount}_school" ${required ? "required" : ""}>
+          <option value="">Select</option>
+          <option>Gitam School of Technology</option>
+          <option>Gitam School of Science</option>
+          <option>Gitam School of Business</option>
+        </select>
+        <label>Gender:</label>
+        <select name="member${memberCount}_gender" ${required ? "required" : ""}>
+          <option value="">Select</option>
+          <option>Male</option><option>Female</option><option>Other</option>
+        </select>
+        <label>Hosteller/Day Scholar:</label>
+        <select name="member${memberCount}_hostel" ${required ? "required" : ""}>
+          <option value="">Select</option>
+          <option>Hosteller</option><option>Day Scholar</option>
+        </select>
+        <label>Mobile:</label><input type="text" name="member${memberCount}_mobile" pattern="\\d{10}" title="Enter a valid 10-digit mobile number" ${required ? "required" : ""}>
+        <label>Email:</label><input type="email" name="member${memberCount}_email" ${required ? "required" : ""}>
+      `;
+      membersDiv.appendChild(fs);
+    }
+
+    // Load 3 default required members
+    function loadDefaultMembers() {
+      membersDiv.innerHTML = "";
+      memberCount = 0;
+      addMember(true);
+      addMember(true);
+      addMember(true);
+    }
+    loadDefaultMembers();
+
+    addBtn.addEventListener("click", () => addMember(false));
+
+    // Submit to Google Apps Script
+    const scriptURL = "https://script.google.com/macros/s/AKfycbylk_xcICMvABAxkBgNCFQcKtdX9Azxp5XjO0rMA0iWBcnuvm8lRTRuSEgg9F-5mzlG/exec"; // <-- Replace with deployed Web App URL
+    document.getElementById("regForm").addEventListener("submit", e => {
+      e.preventDefault();
+
+      if (!document.getElementById("agree").checked) {
+        alert("You must agree to the Terms and Conditions before submitting.");
+        return;
+      }
+
+      const submitBtn = e.target.querySelector("button[type=submit]");
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Submitting...";
+
+      const formData = new FormData(e.target);
+      const data = {};
+      formData.forEach((value, key) => data[key] = value);
+
+      fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify(data)
+      })
+      .then(res => res.text())
+      .then(msg => {
+        document.getElementById("msg").innerText = "✅ Registered Successfully!";
+        e.target.reset();
+        loadDefaultMembers(); // reload 3 default members
+      })
+      .catch(err => {
+        document.getElementById("msg").innerText = "❌ Error: " + err;
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Register";
+      });
+    });
+  </script>
+</body>
+</html>
